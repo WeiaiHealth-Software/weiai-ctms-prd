@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { ArrowLeft, AlertCircle, Check, Copy, Edit, Paperclip, Save, Upload } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, AlertCircle, Check, ClipboardList, Copy, Edit, MoreHorizontal, Paperclip, Save, Table2, Upload, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import SectionCard from '../../../components/common/SectionCard'
 import { getVisitAttachments } from '../../../data/edc/visitAttachments'
@@ -9,6 +9,7 @@ import { subjectVisits } from '../../../data/edc/visits'
 import { defaultTemplateFields } from '../../../data/edc/mockTemplateSchema'
 import { getVisitFormData } from '../../../data/edc/visitFormData'
 import VisitAttachmentDrawer from '../../../modules/edc/projects/components/VisitAttachmentDrawer'
+import SubjectPivotView from '../../../modules/edc/projects/components/SubjectPivotView'
 import VisitTimeline from '../../../modules/edc/projects/components/VisitTimelines'
 import DynamicFormRenderer from '../../../modules/edc/form-engine/DynamicFormRenderer'
 import { buildInitialFormData } from '../../../modules/edc/form-engine/utils/buildInitialFormData'
@@ -22,9 +23,12 @@ export default function SubjectDetailPage() {
   const setTitle = useHeaderStore(state => state.setTitle)
   const [selectedVisitId, setSelectedVisitId] = useState('v1')
   const [readOnly, setReadOnly] = useState(true)
+  const [viewMode, setViewMode] = useState<'form' | 'pivot'>('form')
   const [attachmentDrawerOpen, setAttachmentDrawerOpen] = useState(false)
   const [attachmentCount, setAttachmentCount] = useState(0)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false)
+  const moreMenuRef = useRef<HTMLDivElement | null>(null)
 
   const subjects = projectId ? projectSubjects[projectId] || [] : []
   const subject = useMemo(() => subjects.find((s) => s.id === subjectId) || null, [subjects, subjectId])
@@ -33,11 +37,37 @@ export default function SubjectDetailPage() {
 
   const currentVisit = subjectVisits.find((item) => item.id === selectedVisitId)
 
+  const pivotDataMap = useMemo(() => {
+    const map: Record<string, DynamicFormValue | undefined> = {}
+    subjectVisits.forEach((visit) => {
+      map[visit.id] = subjectId ? getVisitFormData(subjectId, visit.id) : undefined
+    })
+    return map
+  }, [subjectId])
+
   useEffect(() => {
     if (copyState === 'idle') return
     const timeout = window.setTimeout(() => setCopyState('idle'), 1800)
     return () => window.clearTimeout(timeout)
   }, [copyState])
+
+  useEffect(() => {
+    if (!moreMenuOpen) return
+    const onPointerDown = (e: MouseEvent) => {
+      const el = moreMenuRef.current
+      if (el && el.contains(e.target as Node)) return
+      setMoreMenuOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [moreMenuOpen])
 
   const sections = useMemo(() => {
     return defaultTemplateFields.filter(f => f.type === 'section')
@@ -103,6 +133,58 @@ export default function SubjectDetailPage() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
+  }
+
+  const viewToggle = (
+    <div className="inline-flex shrink-0 items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+      <button
+        type="button"
+        onClick={() => setViewMode('form')}
+        className={classNames(
+          'inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-[10px] px-3 text-sm transition-colors',
+          viewMode === 'form'
+            ? 'bg-white font-medium text-blue-600 shadow-sm'
+            : 'text-slate-500 hover:text-slate-700'
+        )}
+      >
+        <ClipboardList className="w-4 h-4" />
+        表单视图
+      </button>
+      <button
+        type="button"
+        onClick={() => setViewMode('pivot')}
+        className={classNames(
+          'inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-[10px] px-3 text-sm transition-colors',
+          viewMode === 'pivot'
+            ? 'bg-white font-medium text-blue-600 shadow-sm'
+            : 'text-slate-500 hover:text-slate-700'
+        )}
+      >
+        <Table2 className="w-4 h-4" />
+        透视视图
+      </button>
+    </div>
+  )
+
+  if (viewMode === 'pivot') {
+    return (
+      <div className="space-y-4 px-5 pb-8 pt-2">
+        <Link
+          to={`/index/edc/projects/${projectId}`}
+          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-blue-700"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          返回受试者列表
+        </Link>
+
+        <SubjectPivotView
+          subject={subject}
+          visits={subjectVisits}
+          dataMap={pivotDataMap}
+          headerAction={viewToggle}
+        />
+      </div>
+    )
   }
 
   return (
@@ -191,79 +273,116 @@ export default function SubjectDetailPage() {
         </div>
 
         <div className="min-w-0 flex-1 space-y-4 pb-12">
-          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="whitespace-nowrap text-xl font-bold text-slate-900">
                 {currentVisit?.name || '访视'} 数据采集表
               </h2>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               {readOnly ? (
-                <>
-                  <div className="mr-2 inline-flex h-10 items-center rounded-xl bg-slate-100 px-4 text-sm font-medium text-slate-600">
-                    只读模式
-                  </div>
-                  <button
-                    onClick={() => setAttachmentDrawerOpen(true)}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    {attachmentCount > 0 ? <Paperclip className="w-4 h-4 text-blue-600" /> : <Upload className="w-4 h-4 text-blue-600" />}
-                    <span>{attachmentCount > 0 ? '检查单' : '上传检查单'}</span>
-                    {attachmentCount > 0 && (
-                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-600">
-                        {attachmentCount} 份
-                      </span>
-                    )}
-                  </button>
-                  <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                    <AlertCircle className="w-4 h-4 text-orange-500" />
-                    提出质疑
-                  </button>
-                  <button
-                    onClick={() => setReadOnly(false)}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-                  >
-                    <Edit className="w-4 h-4" />
-                    编辑表单
-                  </button>
-                </>
+                <button
+                  onClick={() => setReadOnly(false)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  <Edit className="w-4 h-4" />
+                  编辑表单
+                </button>
               ) : (
-                <>
-                  <div className="mr-2 inline-flex h-10 items-center rounded-xl bg-blue-50 px-4 text-sm font-medium text-blue-600">
-                    编辑模式
-                  </div>
-                  <button
-                    onClick={() => setAttachmentDrawerOpen(true)}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    {attachmentCount > 0 ? <Paperclip className="w-4 h-4 text-blue-600" /> : <Upload className="w-4 h-4 text-blue-600" />}
-                    <span>{attachmentCount > 0 ? '检查单' : '上传检查单'}</span>
-                    {attachmentCount > 0 && (
-                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-600">
-                        {attachmentCount} 份
-                      </span>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => setReadOnly(true)}
-                    className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    取消编辑
-                  </button>
-                  <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                    <Save className="w-4 h-4" />
-                    暂存
-                  </button>
-                  <button
-                    onClick={() => setReadOnly(true)}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-                  >
-                    <Save className="w-4 h-4" />
-                    保存表单
-                  </button>
-                </>
+                <button
+                  onClick={() => setReadOnly(true)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  <Save className="w-4 h-4" />
+                  保存表单
+                </button>
               )}
+
+              <div ref={moreMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMoreMenuOpen((v) => !v)}
+                  aria-label="更多操作"
+                  aria-haspopup="menu"
+                  aria-expanded={moreMenuOpen}
+                  className={classNames(
+                    'inline-flex h-10 w-10 items-center justify-center rounded-xl border text-slate-500 transition-colors',
+                    moreMenuOpen ? 'border-slate-300 bg-slate-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+                  )}
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </button>
+
+                {moreMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-300/40"
+                  >
+                    <div className="border-b border-slate-100 bg-slate-50/50 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                      {readOnly ? '只读模式' : '编辑模式'}
+                    </div>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMoreMenuOpen(false)
+                        setAttachmentDrawerOpen(true)
+                      }}
+                      className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                      {attachmentCount > 0 ? <Paperclip className="w-4 h-4 shrink-0 text-blue-600" /> : <Upload className="w-4 h-4 shrink-0 text-blue-600" />}
+                      <span className="font-medium">{attachmentCount > 0 ? '检查单' : '上传检查单'}</span>
+                      {attachmentCount > 0 && (
+                        <span className="ml-auto rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-600">
+                          {attachmentCount} 份
+                        </span>
+                      )}
+                    </button>
+
+                    {readOnly ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => setMoreMenuOpen(false)}
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50"
+                      >
+                        <AlertCircle className="w-4 h-4 shrink-0 text-orange-500" />
+                        <span className="font-medium">提出质疑</span>
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => setMoreMenuOpen(false)}
+                          className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50"
+                        >
+                          <Save className="w-4 h-4 shrink-0 text-blue-600" />
+                          <span className="font-medium">暂存</span>
+                        </button>
+                        <div className="mx-3 h-px bg-slate-100" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreMenuOpen(false)
+                            setReadOnly(true)
+                          }}
+                          className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50"
+                        >
+                          <X className="w-4 h-4 shrink-0 text-slate-400" />
+                          <span className="font-medium">取消编辑</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="mx-1 h-6 w-px bg-slate-200" />
+              {viewToggle}
             </div>
           </div>
 

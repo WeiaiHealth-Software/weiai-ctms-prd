@@ -1,9 +1,12 @@
+import { classNames } from '../../../../lib/classNames'
+
 type MatrixValue = Record<string, Record<string, string>>
 
 type MatrixFieldProps = {
   label: string
   rows: string[]
   cols: string[]
+  rowUnits?: Record<string, string>
   value: MatrixValue
   readOnly?: boolean
   onChange: (value: MatrixValue) => void
@@ -13,6 +16,7 @@ export default function MatrixField({
   label,
   rows,
   cols,
+  rowUnits,
   value,
   readOnly,
   onChange,
@@ -47,7 +51,13 @@ export default function MatrixField({
             </div>
 
             {cols.map((col) => (
-              <div key={`${row}-${col}`} className="px-2 py-2 border-r last:border-r-0 border-slate-200">
+              <div
+                key={`${row}-${col}`}
+                className={classNames(
+                  'flex items-center gap-1.5 px-2 py-2 border-slate-200',
+                  'border-r last:border-r-0',
+                )}
+              >
                 <input
                   value={safeValue[row]?.[col] || ''}
                   readOnly={readOnly}
@@ -60,8 +70,9 @@ export default function MatrixField({
                       },
                     })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-200 px-2 text-sm outline-none focus:border-blue-500 bg-white read-only:bg-slate-50 read-only:text-slate-500"
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-2 text-sm outline-none focus:border-blue-500 bg-white read-only:bg-slate-50 read-only:text-slate-500"
                 />
+                {rowUnits?.[row] && <span className="shrink-0 text-xs text-slate-400">{rowUnits[row]}</span>}
               </div>
             ))}
           </div>

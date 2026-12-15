@@ -51,6 +51,7 @@ export default function DynamicFieldRenderer({
           required={field.required}
           readOnly={readOnly}
           error={error}
+          unit={field.unit}
           onChange={onChange}
         />
       )
@@ -110,6 +111,8 @@ export default function DynamicFieldRenderer({
         <EyeGridField
           label={field.label}
           rows={field.rows || []}
+          rowUnits={field.rowUnits}
+          rowOptions={field.rowOptions}
           value={value || {}}
           readOnly={readOnly}
           onChange={onChange}
@@ -122,6 +125,7 @@ export default function DynamicFieldRenderer({
           label={field.label}
           rows={field.rows || []}
           cols={field.cols || []}
+          rowUnits={field.rowUnits}
           value={value || {}}
           readOnly={readOnly}
           onChange={onChange}
