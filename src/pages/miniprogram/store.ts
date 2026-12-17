@@ -34,16 +34,16 @@ export const DB = {
     }
   ],
   appointments: [
-    { id: '101', name: '张伟', phone: '13800138000', sex: '', age: '', diopter: '', status: 'pending_info', doctor: '李医生', time: '10:30', group: '', s_no: 'S-001', id_no: '', r_no: '', drug_no: '' },
-    { id: '102', name: '王芳', phone: '13912345678', sex: '女', age: '8~10岁', diopter: '-1.50~0.00D', status: 'pending_confirm', doctor: '李医生', time: '09:15', group: '', s_no: 'S-002', id_no: '', r_no: '', drug_no: '' },
-    { id: '103', name: '李强', phone: '13766668888', sex: '男', age: '4~7岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '昨天', group: 'g1', s_no: 'S-003', id_no: 'ID-A01', r_no: 'R-X92', drug_no: 'D-K31' },
-    { id: '104', name: '赵敏', phone: '13999990000', sex: '女', age: '8~10岁', diopter: '0.01D~1.50D', status: 'enrolled', doctor: '李医生', time: '昨天', group: 'g2', s_no: 'S-004', id_no: 'ID-B05', r_no: 'R-Y88', drug_no: 'D-M55' },
-    { id: '105', name: '刘洋', phone: '13611112222', sex: '男', age: '11~14岁', diopter: '0.01D~1.50D', status: 'pending_confirm', doctor: '李医生', time: '前天', group: '', s_no: 'S-005', id_no: '', r_no: '', drug_no: '' },
-    { id: '106', name: '陈晨', phone: '13533334444', sex: '女', age: '4~7岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '前天', group: 'g1', s_no: 'S-006', id_no: 'ID-C09', r_no: 'R-Z11', drug_no: 'D-P77' },
-    { id: '107', name: '杨光', phone: '13888889999', sex: '男', age: '8~10岁', diopter: '0.01D~1.50D', status: 'closed', doctor: '李医生', time: '3天前', group: '', s_no: 'S-007', id_no: '', r_no: '', drug_no: '' },
-    { id: '108', name: '周杰', phone: '13900001111', sex: '男', age: '11~14岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '4天前', group: 'g2', s_no: 'S-008', id_no: 'ID-D12', r_no: 'R-Q33', drug_no: 'D-L99' },
-    { id: '109', name: '吴艳', phone: '13722223333', sex: '女', age: '4~7岁', diopter: '0.01D~1.50D', status: 'pending_info', doctor: '李医生', time: '5天前', group: '', s_no: 'S-009', id_no: '', r_no: '', drug_no: '' },
-    { id: '110', name: '郑华', phone: '13655556666', sex: '男', age: '8~10岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '一周前', group: 'g1', s_no: 'S-010', id_no: 'ID-E45', r_no: 'R-W66', drug_no: 'D-N22' }
+    { id: '101', projectId: 'iwrs-xw09', name: '张伟', phone: '13800138000', sex: '', age: '', diopter: '', status: 'pending_info', doctor: '李医生', time: '10:30', group: '', s_no: 'S-001', id_no: '', r_no: '', drug_no: '' },
+    { id: '102', projectId: 'iwrs-xw09', name: '王芳', phone: '13912345678', sex: '女', age: '8~10岁', diopter: '-1.50~0.00D', status: 'pending_confirm', doctor: '李医生', time: '09:15', group: '', s_no: 'S-002', id_no: '', r_no: '', drug_no: '' },
+    { id: '103', projectId: 'iwrs-xw09', name: '李强', phone: '13766668888', sex: '男', age: '4~7岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '昨天', group: 'g1', s_no: 'S-003', id_no: 'ID-A01', r_no: 'R-X92', drug_no: 'D-K31' },
+    { id: '104', projectId: 'iwrs-xw09', name: '赵敏', phone: '13999990000', sex: '女', age: '8~10岁', diopter: '0.01D~1.50D', status: 'enrolled', doctor: '李医生', time: '昨天', group: 'g2', s_no: 'S-004', id_no: 'ID-B05', r_no: 'R-Y88', drug_no: 'D-M55' },
+    { id: '105', projectId: 'iwrs-xw09', name: '刘洋', phone: '13611112222', sex: '男', age: '11~14岁', diopter: '0.01D~1.50D', status: 'pending_confirm', doctor: '李医生', time: '前天', group: '', s_no: 'S-005', id_no: '', r_no: '', drug_no: '' },
+    { id: '106', projectId: 'iwrs-xw09', name: '陈晨', phone: '13533334444', sex: '女', age: '4~7岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '前天', group: 'g1', s_no: 'S-006', id_no: 'ID-C09', r_no: 'R-Z11', drug_no: 'D-P77' },
+    { id: '107', projectId: 'iwrs-xw05', name: '杨光', phone: '13888889999', sex: '男', age: '8~10岁', diopter: '0.01D~1.50D', status: 'closed', doctor: '李医生', time: '3天前', group: '', s_no: 'S-007', id_no: '', r_no: '', drug_no: '' },
+    { id: '108', projectId: 'iwrs-xw05', name: '周杰', phone: '13900001111', sex: '男', age: '11~14岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '4天前', group: 'g2', s_no: 'S-008', id_no: 'ID-D12', r_no: 'R-Q33', drug_no: 'D-L99' },
+    { id: '109', projectId: 'iwrs-xw09', name: '吴艳', phone: '13722223333', sex: '女', age: '4~7岁', diopter: '0.01D~1.50D', status: 'pending_info', doctor: '李医生', time: '5天前', group: '', s_no: 'S-009', id_no: '', r_no: '', drug_no: '' },
+    { id: '110', projectId: 'iwrs-xw05', name: '郑华', phone: '13655556666', sex: '男', age: '8~10岁', diopter: '-1.50~0.00D', status: 'enrolled', doctor: '李医生', time: '一周前', group: 'g1', s_no: 'S-010', id_no: 'ID-E45', r_no: 'R-W66', drug_no: 'D-N22' }
   ],
   users: {
     doc: { name: '张三', role: 'doc' },
@@ -98,10 +98,69 @@ export const DB = {
   }
 };
 
+export type IwrsProjectStatus = 'ongoing' | 'not_started' | 'finished';
+
+/** 中央随机化（IWRS）项目：与 EDC 数据完全独立，即使项目同名也各自维护 */
+export type IwrsProject = {
+  id: string;
+  code: string;
+  name: string;
+  phase: string;
+  enrolled: number;
+  target: number;
+  status: IwrsProjectStatus;
+};
+
+export const IWRS_PROJECTS: IwrsProject[] = [
+  {
+    id: 'iwrs-xw09',
+    code: 'XW09',
+    name: '光刻微结构近视管理镜片在儿童青少年近视防控中的随机对照临床研究',
+    phase: 'III 期',
+    enrolled: 12,
+    target: 100,
+    status: 'ongoing'
+  },
+  {
+    id: 'iwrs-xw06',
+    code: 'XW06',
+    name: '低浓度阿托品滴眼液联合光学干预的真实世界研究',
+    phase: 'III 期',
+    enrolled: 0,
+    target: 120,
+    status: 'not_started'
+  },
+  {
+    id: 'iwrs-nt12',
+    code: 'NT12',
+    name: '基于 AI 风险分层的儿童近视进展预测模型验证研究',
+    phase: 'II 期',
+    enrolled: 0,
+    target: 180,
+    status: 'not_started'
+  },
+  {
+    id: 'iwrs-xw05',
+    code: 'XW05',
+    name: '儿童青少年离焦软镜近视控制有效性与安全性前瞻性研究',
+    phase: 'III 期',
+    enrolled: 96,
+    target: 120,
+    status: 'finished'
+  }
+];
+
+export const iwrsProjectLabel: Record<IwrsProjectStatus, string> = {
+  ongoing: '进行中',
+  not_started: '未开始',
+  finished: '已结束'
+};
+
 type AppointmentStatus = 'pending_info' | 'pending_confirm' | 'confirmed' | 'closed' | 'enrolled';
 
 export type Appointment = {
   id: string;
+  projectId: string;
   name: string;
   phone: string;
   sex: string;
@@ -126,6 +185,51 @@ const isPendingStatus = (s: string) => s === 'pending_info' || s === 'pending_co
 export const db = {
   getPendingAppointments: () => (DB.appointments as Appointment[]).filter(a => isPendingStatus(a.status)),
   getPendingCount: () => db.getPendingAppointments().length,
+  getPendingAppointmentsByProject: (projectId: string) =>
+    (DB.appointments as Appointment[]).filter(a => a.projectId === projectId && isPendingStatus(a.status)),
+  getEnrolledSubjects: (projectId: string) =>
+    (DB.appointments as Appointment[]).filter(a => a.projectId === projectId && a.status === 'enrolled'),
+  getIwrsProject: (projectId: string) => IWRS_PROJECTS.find(p => p.id === projectId),
+  /**
+   * 录入受试者：入组成功后将受试者写回 IWRS 受试者列表（状态置为已入组）
+   */
+  enrollSubject: (payload: {
+    projectId: string;
+    name: string;
+    phone: string;
+    sex: string;
+    age: string;
+    diopter: string;
+    group: string;
+    sNo?: string;
+    idNo?: string;
+    rNo?: string;
+    drugNo?: string;
+  }) => {
+    const suffix = String(Date.now()).slice(-4);
+    const enrolledCount = db.getEnrolledSubjects(payload.projectId).length;
+    const seq = String(enrolledCount + 1).padStart(3, '0');
+    const appt: Appointment = {
+      id: String(Date.now()),
+      projectId: payload.projectId,
+      name: payload.name,
+      phone: payload.phone,
+      sex: payload.sex,
+      age: payload.age,
+      diopter: payload.diopter,
+      status: 'enrolled',
+      doctor: DB.doctor.profileName,
+      time: '刚刚',
+      group: payload.group,
+      s_no: payload.sNo || `S-${seq}`,
+      id_no: payload.idNo || `ID-${suffix}`,
+      r_no: payload.rNo || `R-${suffix}`,
+      drug_no: payload.drugNo || `D-${suffix}`
+    };
+    (DB.appointments as Appointment[]).unshift(appt);
+    DB.events.dispatchEvent(new CustomEvent('db_updated', { detail: { entity: 'appointments', id: appt.id } }));
+    return appt;
+  },
   addAppointmentFromDoctor: (payload: Pick<Appointment, 'name' | 'phone' | 'sex' | 'age' | 'diopter'>) => {
     const now = new Date();
     const id = String(Date.now());
@@ -133,6 +237,7 @@ export const db = {
 
     const appt: Appointment = {
       id,
+      projectId: 'iwrs-xw09',
       name: payload.name,
       phone: payload.phone,
       sex: payload.sex,

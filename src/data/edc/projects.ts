@@ -1,4 +1,4 @@
-import type { Project, VisitInterval } from '../types/project'
+import type { Project, VisitInterval } from '../../types/project'
 
 const visitBlueprints: Array<{ visitStages: number; visitInterval: VisitInterval }> = [
   { visitStages: 6, visitInterval: '3M' },
@@ -15,7 +15,7 @@ const visitBlueprints: Array<{ visitStages: number; visitInterval: VisitInterval
   { visitStages: 5, visitInterval: '3M' }
 ]
 
-const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval'>> = [
+const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval' | 'isConfigForm'>> = [
   {
     id: 'P001',
     code: 'XW09',
@@ -67,7 +67,7 @@ const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval'>> = [
     crcs: ['卫同学', '蒋同学'],
     sponsor: '上海清晰视觉医疗器械有限公司',
     centers: ['上海市眼病防治中心', '苏州大学附属儿童医院'],
-    status: '进行中',
+    status: '已结束',
     enrolled: 68,
     targetEnrollment: 120,
     desc: '评估离焦软镜在 8-15 岁近视儿童中的眼轴控制效果与长期佩戴安全性。',
@@ -81,7 +81,7 @@ const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval'>> = [
     crcs: ['杨同学', '朱同学', '秦同学'],
     sponsor: '江苏视康生物科技有限公司',
     centers: ['南京市第一医院', '上海市眼病防治中心'],
-    status: '进行中',
+    status: '已结束',
     enrolled: 118,
     targetEnrollment: 150,
     desc: '观察双焦点框架镜在日常使用场景下对近视进展的延缓作用。',
@@ -109,7 +109,7 @@ const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval'>> = [
     crcs: ['张同学', '孔同学', '曹同学'],
     sponsor: '上海儿童视觉健康研究院',
     centers: ['复旦大学附属眼耳鼻喉科医院', '上海市眼病防治中心'],
-    status: '进行中',
+    status: '已结束',
     enrolled: 168,
     targetEnrollment: 200,
     desc: '基于门诊场景持续采集屈光与眼轴指标，建立真实世界近视防控队列。',
@@ -151,7 +151,7 @@ const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval'>> = [
     crcs: ['任同学', '袁同学'],
     sponsor: '杭州瞳研科技有限公司',
     centers: ['浙江大学医学院附属第二医院', '上海市眼病防治中心'],
-    status: '进行中',
+    status: '已结束',
     enrolled: 76,
     targetEnrollment: 120,
     desc: '探索视功能训练联合个体化光学矫正对视觉质量改善的潜在收益。',
@@ -179,7 +179,7 @@ const baseProjects: Array<Omit<Project, 'visitStages' | 'visitInterval'>> = [
     crcs: ['邓同学', '崔同学'],
     sponsor: '广州星眸数字医疗有限公司',
     centers: ['广东中山医院', '深圳市眼科医院'],
-    status: '进行中',
+    status: '已结束',
     enrolled: 108,
     targetEnrollment: 150,
     desc: '评估数字化宣教工具对家长认知、依从性与复诊率的影响。',

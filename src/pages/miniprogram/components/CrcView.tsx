@@ -8,18 +8,21 @@ import { LoginView } from './LoginView';
 import WorkbenchCrc from './WorkbenchCrc';
 import { ProjectList } from './ProjectList';
 import ProjectDetail from './ProjectDetail';
+import EdcSubjectDetail from './EdcSubjectDetail';
 import { CrcAppointmentPage } from './CrcAppointmentPage';
 
-type ProjectKind = 'both' | 'iwrs' | 'edc';
+type ProjectKind = 'iwrs' | 'edc';
 
 export const CrcView: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [tab, setTab] = useState<'home' | 'projects' | 'profile'>('home');
-  const [screen, setScreen] = useState<'home' | 'detail' | 'my-centers' | 'my-projects' | 'notifications' | 'appointment'>('home');
+  const [screen, setScreen] = useState<'home' | 'detail' | 'edc-subject' | 'my-centers' | 'my-projects' | 'notifications' | 'appointment'>('home');
   const [notifications, setNotifications] = useState<any[]>([]);
   const [, setDbVersion] = useState(0);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null);
-  const [detailProjectKind, setDetailProjectKind] = useState<ProjectKind>('both');
+  const [detailProjectKind, setDetailProjectKind] = useState<ProjectKind>('iwrs');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedEdcSubject, setSelectedEdcSubject] = useState<{ projectId: string; subjectId: string } | null>(null);
 
   useEffect(() => {
     const handleDocAction = (e: Event) => {
@@ -54,6 +57,11 @@ export const CrcView: React.FC = () => {
   const openAppointment = (appointmentId: string) => {
     setSelectedAppointmentId(appointmentId);
     setScreen('appointment');
+  };
+
+  const openEdcSubject = (projectId: string, subjectId: string) => {
+    setSelectedEdcSubject({ projectId, subjectId });
+    setScreen('edc-subject');
   };
 
   const renderNotifications = () => (
@@ -267,16 +275,18 @@ export const CrcView: React.FC = () => {
       ? '消息通知'
       : screen === 'appointment'
         ? '处理预约'
-        : screen === 'my-centers'
-          ? '我的中心'
-          : screen === 'my-projects'
-            ? '我的项目'
-            : screen === 'detail'
-              ? '项目详情'
-              : undefined;
+        : screen === 'edc-subject'
+          ? '基线访视录入'
+          : screen === 'my-centers'
+            ? '我的中心'
+            : screen === 'my-projects'
+              ? '我的项目'
+              : screen === 'detail'
+                ? '项目详情'
+                : undefined;
 
-  const headerCenter = ['detail', 'appointment', 'notifications'].includes(screen);
-  const headerBold = !['detail', 'appointment', 'notifications'].includes(screen);
+  const headerCenter = ['detail', 'appointment', 'notifications', 'edc-subject'].includes(screen);
+  const headerBold = !['detail', 'appointment', 'notifications', 'edc-subject'].includes(screen);
 
   const headerOnBack =
     screen === 'notifications'
@@ -286,17 +296,19 @@ export const CrcView: React.FC = () => {
             setScreen('home');
             setTab('projects');
           }
-        : screen === 'appointment'
-          ? () => {
-              setScreen('home');
-              setTab('home');
-            }
-          : screen === 'my-centers' || screen === 'my-projects'
+        : screen === 'edc-subject'
+          ? () => setScreen('detail')
+          : screen === 'appointment'
             ? () => {
                 setScreen('home');
-                setTab('profile');
+                setTab('home');
               }
-            : undefined;
+            : screen === 'my-centers' || screen === 'my-projects'
+              ? () => {
+                  setScreen('home');
+                  setTab('profile');
+                }
+              : undefined;
 
   return (
     <PhoneContainer title={headerTitle} titleCenter={headerCenter} titleBold={headerBold} onBack={headerOnBack}>
@@ -310,13 +322,19 @@ export const CrcView: React.FC = () => {
                 unreadCount={notifications.length}
                 pendingAppointments={pendingAppointments as Appointment[]}
                 onViewAppointment={(id) => openAppointment(id)}
+                onOpenProject={(kind, projectId) => {
+                  setDetailProjectKind(kind);
+                  setSelectedProjectId(projectId);
+                  setScreen('detail');
+                }}
               />
             </div>
           )}
           {tab === 'projects' && screen === 'home' && (
             <ProjectList
-              onNavigateToDetail={(kind) => {
+              onOpenProject={(kind, projectId) => {
                 setDetailProjectKind(kind);
+                setSelectedProjectId(projectId);
                 setScreen('detail');
               }}
             />
@@ -342,9 +360,14 @@ export const CrcView: React.FC = () => {
               <CrcAppointmentPage appointmentId={selectedAppointmentId} onDone={() => { setScreen('home'); setTab('home'); }} />
             </div>
           )}
-          {screen === 'detail' && (
+          {screen === 'detail' && selectedProjectId && (
             <div className="h-full overflow-y-auto pb-0">
-              <ProjectDetail projectKind={detailProjectKind} />
+              <ProjectDetail kind={detailProjectKind} projectId={selectedProjectId} onOpenEdcSubject={openEdcSubject} />
+            </div>
+          )}
+          {screen === 'edc-subject' && selectedEdcSubject && (
+            <div className="h-full overflow-y-auto pb-0">
+              <EdcSubjectDetail projectId={selectedEdcSubject.projectId} subjectId={selectedEdcSubject.subjectId} />
             </div>
           )}
         </div>

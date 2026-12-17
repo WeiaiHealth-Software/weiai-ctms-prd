@@ -8,15 +8,23 @@ import { LoginView } from './LoginView';
 import WorkbenchDoctor from './WorkbenchDoctor';
 import { ProjectList } from './ProjectList';
 import ProjectDetail from './ProjectDetail';
+import EdcSubjectDetail from './EdcSubjectDetail';
 
-type ProjectKind = 'both' | 'iwrs' | 'edc';
+type ProjectKind = 'iwrs' | 'edc';
 
 export const DoctorView: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [tab, setTab] = useState<'home' | 'projects' | 'profile'>('home');
-  const [screen, setScreen] = useState<'home' | 'appointment' | 'detail' | 'center' | 'notifications'>('home');
+  const [screen, setScreen] = useState<'home' | 'appointment' | 'detail' | 'edc-subject' | 'center' | 'notifications'>('home');
   const [notifications, setNotifications] = useState<any[]>([]);
-  const [detailProjectKind, setDetailProjectKind] = useState<ProjectKind>('both');
+  const [detailProjectKind, setDetailProjectKind] = useState<ProjectKind>('iwrs');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedEdcSubject, setSelectedEdcSubject] = useState<{ projectId: string; subjectId: string } | null>(null);
+
+  const openEdcSubject = (projectId: string, subjectId: string) => {
+    setSelectedEdcSubject({ projectId, subjectId });
+    setScreen('edc-subject');
+  };
 
   useEffect(() => {
     const handleCrcAction = (e: Event) => {
@@ -299,12 +307,14 @@ export const DoctorView: React.FC = () => {
         ? '填写预约信息'
         : screen === 'detail'
           ? '项目详情'
-          : screen === 'center'
-            ? '我的中心'
-            : undefined;
+          : screen === 'edc-subject'
+            ? '基线访视录入'
+            : screen === 'center'
+              ? '我的中心'
+              : undefined;
 
-  const headerCenter = screen === 'detail' || screen === 'appointment';
-  const headerBold = screen !== 'detail' && screen !== 'appointment';
+  const headerCenter = screen === 'detail' || screen === 'appointment' || screen === 'edc-subject';
+  const headerBold = screen !== 'detail' && screen !== 'appointment' && screen !== 'edc-subject';
 
   const headerOnBack =
     screen === 'notifications' || screen === 'appointment'
@@ -314,12 +324,14 @@ export const DoctorView: React.FC = () => {
             setScreen('home');
             setTab('projects');
           }
-        : screen === 'center'
-          ? () => {
-              setScreen('home');
-              setTab('profile');
-            }
-          : undefined;
+        : screen === 'edc-subject'
+          ? () => setScreen('detail')
+          : screen === 'center'
+            ? () => {
+                setScreen('home');
+                setTab('profile');
+              }
+            : undefined;
 
   if (!isLoggedIn) {
     return (
@@ -344,8 +356,9 @@ export const DoctorView: React.FC = () => {
           )}
           {screen === 'home' && tab === 'projects' && (
             <ProjectList
-              onNavigateToDetail={(kind) => {
+              onOpenProject={(kind, projectId) => {
                 setDetailProjectKind(kind);
+                setSelectedProjectId(projectId);
                 setScreen('detail');
               }}
             />
@@ -357,9 +370,14 @@ export const DoctorView: React.FC = () => {
               {renderAppointment()}
             </div>
           )}
-          {screen === 'detail' && (
+          {screen === 'detail' && selectedProjectId && (
             <div className="h-full overflow-y-auto pb-0">
-              <ProjectDetail projectKind={detailProjectKind} />
+              <ProjectDetail kind={detailProjectKind} projectId={selectedProjectId} onOpenEdcSubject={openEdcSubject} />
+            </div>
+          )}
+          {screen === 'edc-subject' && selectedEdcSubject && (
+            <div className="h-full overflow-y-auto pb-0">
+              <EdcSubjectDetail projectId={selectedEdcSubject.projectId} subjectId={selectedEdcSubject.subjectId} />
             </div>
           )}
           {screen === 'center' && (
