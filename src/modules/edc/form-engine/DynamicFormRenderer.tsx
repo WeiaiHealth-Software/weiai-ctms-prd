@@ -95,7 +95,7 @@ export default function DynamicFormRenderer({
 
             {/* Section Body */}
             {!collapsed && (
-              <div className="p-5 space-y-4">
+              <div className="p-3 space-y-3.5">
                 {childFields.map((field) => (
                   <div key={field.id} id={`field-${field.id}`}>
                     <DynamicFieldRenderer

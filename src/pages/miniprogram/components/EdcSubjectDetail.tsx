@@ -20,10 +20,10 @@ const subjectStatusClass: Record<string, string> = {
   提前退出: 'bg-rose-50 text-rose-600 border border-rose-100',
 };
 
-/** 将已保存的基线数据合并进空表单，保证 CRF 结构完整 */
-function buildBaselineFormData(subjectId: string): DynamicFormValue {
+/** 将已保存的访视数据合并进空表单，保证 CRF 结构完整 */
+function buildVisitFormData(subjectId: string, visitId: string): DynamicFormValue {
   const empty = buildInitialFormData(defaultTemplateFields);
-  const saved = getVisitFormData(subjectId, BASELINE_VISIT_ID);
+  const saved = getVisitFormData(subjectId, visitId);
   if (!saved) return empty;
 
   const merged: DynamicFormValue = { ...empty };
@@ -51,12 +51,20 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
   );
   const baselinePending = subject?.status === '筛选中';
 
+  const [activeVisitId, setActiveVisitId] = useState(BASELINE_VISIT_ID);
+  const activeVisit = subjectVisits.find(v => v.id === activeVisitId) || subjectVisits[0];
+  const isBaseline = activeVisit.id === BASELINE_VISIT_ID;
+
   const resetForm = () =>
-    baselinePending ? buildInitialFormData(defaultTemplateFields) : buildBaselineFormData(subjectId);
+    baselinePending && isBaseline
+      ? buildInitialFormData(defaultTemplateFields)
+      : buildVisitFormData(subjectId, activeVisitId);
 
   const [editing, setEditing] = useState(baselinePending);
   const [saved, setSaved] = useState(false);
-  const [formData, setFormData] = useState<DynamicFormValue>(resetForm);
+  const [formData, setFormData] = useState<DynamicFormValue>(() =>
+    baselinePending ? buildInitialFormData(defaultTemplateFields) : buildVisitFormData(subjectId, BASELINE_VISIT_ID)
+  );
 
   if (!subject) {
     return <div className="h-full flex items-center justify-center text-slate-400 text-sm">受试者不存在</div>;
@@ -77,6 +85,19 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
     setEditing(false);
   };
 
+  const handleSelectVisit = (visitId: string) => {
+    const visit = subjectVisits.find(v => v.id === visitId);
+    if (!visit) return;
+    if (visit.status !== '已完成') {
+      window.alert(`${visit.name} 暂未开始，暂时无法录入数据`);
+      return;
+    }
+    setActiveVisitId(visit.id);
+    setFormData(buildVisitFormData(subjectId, visit.id));
+    setEditing(false);
+    setSaved(false);
+  };
+
   const stateLabel = saved ? '已保存' : editing ? '录入中' : '已完成';
 
   return (
@@ -84,7 +105,7 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-4">
         {/* 受试者信息 */}
         <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500" />
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-[14px] shrink-0">
               {subject.initials}
@@ -119,7 +140,7 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
           </div>
         </div>
 
-        {/* 访视时间轴 */}
+        {/* 访视时间轴（可切换，已完成访视可点击进入） */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-4">
           <div className="flex items-start">
             {subjectVisits.map((visit, idx) => {
@@ -127,14 +148,21 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
               const done = visit.status === '已完成';
               const upcoming = visit.status === '已预约';
               const prevDone = idx > 0 && subjectVisits[idx - 1].status === '已完成';
+              const active = visit.id === activeVisitId;
               return (
-                <div key={visit.id} className="flex-1 flex flex-col items-center min-w-0">
+                <button
+                  key={visit.id}
+                  type="button"
+                  onClick={() => handleSelectVisit(visit.id)}
+                  className="flex-1 flex flex-col items-center min-w-0"
+                >
                   <div className="w-full flex items-center">
                     <div className={classNames('flex-1 h-0.5', idx === 0 ? 'bg-transparent' : prevDone ? 'bg-emerald-400' : 'bg-slate-200')} />
                     <div
                       className={classNames(
-                        'w-3 h-3 rounded-full border-2 shrink-0',
-                        done ? 'bg-emerald-500 border-emerald-500' : upcoming ? 'bg-white border-emerald-400' : 'bg-white border-slate-300'
+                        'rounded-full border-2 shrink-0 transition-all',
+                        done ? 'bg-emerald-500 border-emerald-500' : upcoming ? 'bg-white border-emerald-400' : 'bg-white border-slate-300',
+                        active ? 'w-4 h-4 ring-4 ring-emerald-100' : 'w-3 h-3'
                       )}
                     />
                     <div className={classNames('flex-1 h-0.5', isLast ? 'bg-transparent' : done ? 'bg-emerald-400' : 'bg-slate-200')} />
@@ -142,13 +170,13 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
                   <span
                     className={classNames(
                       'mt-1.5 text-[10px] font-bold whitespace-nowrap',
-                      done ? 'text-emerald-600' : upcoming ? 'text-slate-700' : 'text-slate-400'
+                      active ? 'text-emerald-600' : done ? 'text-emerald-600' : upcoming ? 'text-slate-700' : 'text-slate-400'
                     )}
                   >
                     {visit.name.replace(/期$/, '')}
                   </span>
                   <span className="text-[9px] text-slate-400 mt-0.5 whitespace-nowrap">{visit.status}</span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -158,7 +186,9 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-2">
             <CalendarCheck className="w-4 h-4 text-emerald-600" />
-            <span className="text-[15px] font-bold text-slate-800">基线访视 V0</span>
+            <span className="text-[15px] font-bold text-slate-800">
+              {isBaseline ? '基线访视 V0' : activeVisit.name}
+            </span>
           </div>
           <span
             className={classNames(
@@ -177,11 +207,11 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
         {saved && (
           <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-700">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            基线访视数据已保存
+            {isBaseline ? '基线访视数据已保存' : `${activeVisit.name} 数据已保存`}
           </div>
         )}
 
-        {/* 基线 CRF 表单 */}
+        {/* 访视 CRF 表单 */}
         <DynamicFormRenderer
           fields={defaultTemplateFields}
           formData={formData}
@@ -215,7 +245,7 @@ const EdcSubjectDetail: React.FC<EdcSubjectDetailProps> = ({ projectId, subjectI
             onClick={() => setEditing(true)}
             className="w-full py-3 rounded-2xl bg-emerald-600 text-white font-black text-[15px] flex items-center justify-center gap-1.5 active:bg-emerald-700"
           >
-            <Pencil className="w-4 h-4" /> 编辑基线数据
+            <Pencil className="w-4 h-4" /> {isBaseline ? '编辑基线数据' : '编辑访视数据'}
           </button>
         )}
       </div>

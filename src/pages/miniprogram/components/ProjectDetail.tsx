@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Plus, Search, X, FileText } from 'lucide-react';
+import { ChevronRight, Plus, Search, X } from 'lucide-react';
 import classNames from 'classnames';
 import { Appointment, DB, db, iwrsProjectLabel } from '../store';
 import { projects } from '../../../data/edc/projects';
@@ -15,14 +15,6 @@ interface ProjectDetailProps {
 }
 
 const GROUP_LABEL: Record<string, string> = { g1: '试验组 A', g2: '对照组 B' };
-
-const subjectStatusClass: Record<string, string> = {
-  筛选中: 'bg-amber-50 text-amber-600 border border-amber-200',
-  已入组: 'bg-emerald-50 text-emerald-600 border border-emerald-100',
-  随访中: 'bg-blue-50 text-blue-600 border border-blue-100',
-  已完成: 'bg-slate-100 text-slate-500 border border-slate-200',
-  提前退出: 'bg-rose-50 text-rose-600 border border-rose-100',
-};
 
 const groupStatusClass: Record<string, string> = {
   g1: 'bg-indigo-50 text-indigo-600 border border-indigo-100',
@@ -176,7 +168,7 @@ const IwrsDetail: React.FC<{ projectId: string; onOpenEdcSubject: (p: string, s:
     <div className="h-full bg-slate-50 flex flex-col min-h-0">
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-4">
         <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-4 relative overflow-hidden">
-          <div className={classNames('absolute top-0 left-0 w-1 h-full', ongoing ? 'bg-blue-500' : 'bg-slate-300')} />
+          <div className={classNames('absolute top-0 left-0 w-full h-1', ongoing ? 'bg-blue-500' : 'bg-slate-300')} />
           <div className="flex items-center gap-2 mb-2">
             <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[11px] font-bold">{project.code}</span>
             <span className="text-[11px] text-slate-400">{project.phase}</span>
@@ -307,7 +299,7 @@ const EdcDetail: React.FC<{
     <div className="h-full bg-slate-50 flex flex-col min-h-0">
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-4">
         <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500" />
           <div className="flex items-center gap-2 mb-2">
             <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 text-[11px] font-bold">
               {project.code}
@@ -359,42 +351,25 @@ const EdcDetail: React.FC<{
             </div>
           )}
 
-          {filtered.map(s => {
-            const needBaseline = s.status === '筛选中';
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onOpenEdcSubject(projectId, s.id)}
-                className="w-full text-left bg-white rounded-2xl border border-slate-100 shadow-sm p-3.5 flex items-center gap-3 active:bg-slate-50"
-              >
-                <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-[13px] shrink-0">
-                  {s.initials}
+          {filtered.map(s => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onOpenEdcSubject(projectId, s.id)}
+              className="w-full text-left bg-white rounded-2xl border border-slate-100 shadow-sm p-3.5 flex items-center gap-3 active:bg-slate-50"
+            >
+              <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-[13px] shrink-0">
+                {s.initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="font-bold text-slate-800 text-[14px] font-mono">{s.screeningNo}</span>
+                <div className="text-[11px] text-slate-400 mt-1 truncate">
+                  {s.center} · 当前 {s.currentVisit}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-800 text-[14px] font-mono">{s.screeningNo}</span>
-                    <span
-                      className={classNames('px-1.5 py-0.5 rounded text-[10px] font-bold', subjectStatusClass[s.status])}
-                    >
-                      {s.status}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-1 truncate">
-                    {s.center} · 当前 {s.currentVisit}
-                  </div>
-                </div>
-                {needBaseline ? (
-                  <span className="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-bold flex items-center gap-1">
-                    <FileText className="w-3.5 h-3.5" />
-                    录入基线
-                  </span>
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                )}
-              </button>
-            );
-          })}
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+            </button>
+          ))}
         </div>
       </div>
     </div>
