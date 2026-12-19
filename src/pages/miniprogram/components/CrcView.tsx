@@ -13,8 +13,13 @@ import { CrcAppointmentPage } from './CrcAppointmentPage';
 
 type ProjectKind = 'iwrs' | 'edc';
 
-export const CrcView: React.FC = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+interface CrcViewProps {
+  autoLogin?: boolean;
+  onExit?: () => void;
+}
+
+export const CrcView: React.FC<CrcViewProps> = ({ autoLogin, onExit }) => {
+  const [isLoggedIn, setIsLoggedIn] = useState(!!autoLogin);
   const [tab, setTab] = useState<'home' | 'projects' | 'profile'>('home');
   const [screen, setScreen] = useState<'home' | 'detail' | 'edc-subject' | 'my-centers' | 'my-projects' | 'notifications' | 'appointment'>('home');
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -132,7 +137,10 @@ export const CrcView: React.FC = () => {
 
         <button 
           className="w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-center gap-2 text-rose-500 hover:bg-rose-50 transition-colors mt-6"
-          onClick={() => setIsLoggedIn(false)}
+          onClick={() => {
+            setIsLoggedIn(false);
+            onExit?.();
+          }}
         >
           <LogOutIcon size={18} />
           <span className="font-bold text-[15px]">退出登录</span>

@@ -13,6 +13,7 @@ import { db } from '../store';
 type BinaryChoice = 'no' | 'yes';
 type FamilyMyopia = 'none' | 'father' | 'mother' | 'both';
 type Gender = 'male' | 'female';
+type EyeType = '' | 'frame' | 'ortho';
 
 type EnrollProject = {
   id: string;
@@ -38,6 +39,7 @@ type FormState = {
   medication: BinaryChoice;
   familyMyopia: FamilyMyopia;
   diopter: string;
+  eyeType: EyeType;
   consented: boolean;
 };
 
@@ -100,6 +102,7 @@ const INITIAL: FormState = {
   medication: 'no',
   familyMyopia: 'none',
   diopter: '',
+  eyeType: '',
   consented: false,
 };
 
@@ -144,6 +147,7 @@ const randomForDemo = (project: EnrollProject, shouldFail: boolean): FormState =
     medication: 'no',
     familyMyopia: 'none',
     diopter: shouldFail ? '-0.20' : `-${randomInt(1, 3)}.${randomInt(0, 9)}0`,
+    eyeType: pickOne<EyeType>(['frame', 'ortho']),
     consented: true,
   };
 };
@@ -186,21 +190,27 @@ const Choice: React.FC<{
   </div>
 );
 
-const Toggle: React.FC<{
-  active: boolean;
-  onLabel: string;
-  offLabel: string;
+const Switch: React.FC<{
+  checked: boolean;
   onChange: () => void;
-}> = ({ active, onLabel, offLabel, onChange }) => (
+  color: 'red' | 'green';
+}> = ({ checked, onChange, color }) => (
   <button
     type="button"
+    role="switch"
+    aria-checked={checked}
     onClick={onChange}
     className={classNames(
-      'rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors',
-      active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
+      'relative w-11 h-6 rounded-full transition-colors shrink-0',
+      checked ? (color === 'red' ? 'bg-red-500' : 'bg-emerald-500') : 'bg-slate-300'
     )}
   >
-    {active ? onLabel : offLabel}
+    <span
+      className={classNames(
+        'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200',
+        checked ? 'translate-x-5' : 'translate-x-0'
+      )}
+    />
   </button>
 );
 
@@ -242,6 +252,7 @@ export const EnrollSubjectDrawer: React.FC<EnrollSubjectDrawerProps> = ({
     if (!form.center) next.center = '请选择录入中心';
     if (!form.doctor) next.doctor = '请选择所属医生';
     if (!form.diopter.trim()) next.diopter = '请输入屈光度';
+    if (!form.eyeType) next.eyeType = '请选择眼睛类型';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -282,7 +293,7 @@ export const EnrollSubjectDrawer: React.FC<EnrollSubjectDrawerProps> = ({
 
     return {
       status: 'success',
-      reasons: [`命中纳入年龄范围：${ageLabel}`, `屈光度校验通过：${form.diopter}D`, '知情同意状态：已完成'],
+      reasons: [`命中纳入年龄范围：${ageLabel}`, `屈光度校验通过：${form.diopter}D`, `眼睛类型：${form.eyeType === 'frame' ? '框架镜' : '角膜塑形镜'}`, '知情同意状态：已完成'],
       notes: [`分组结果：${group === 'g1' ? '试验组 A' : '对照组 B'}`, `随机号：${randomId}`, `产品号：${drugId}`],
       group,
       groupLabel: group === 'g1' ? '试验组 A' : '对照组 B',
@@ -592,7 +603,15 @@ export const EnrollSubjectDrawer: React.FC<EnrollSubjectDrawerProps> = ({
               </div>
 
               <div className="space-y-3 pt-1">
-                <Label text="维度指标" hint="匹配前最后校验" />
+                {/* 维度指标标题：横线中间贯穿，文字居中 */}
+                <div className="relative flex items-center justify-center py-1">
+                  <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200" />
+                  <div className="relative bg-white px-3 flex items-baseline gap-2">
+                    <span className="text-[13px] font-black text-slate-800">维度指标</span>
+                    <span className="text-[11px] text-slate-400">匹配前最后校验</span>
+                  </div>
+                </div>
+
                 <div>
                   <Label text="屈光度 (D)" required />
                   <input
@@ -605,24 +624,64 @@ export const EnrollSubjectDrawer: React.FC<EnrollSubjectDrawerProps> = ({
                   {errors.diopter && <div className="mt-1 text-[11px] text-rose-500">{errors.diopter}</div>}
                 </div>
 
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label text="年龄" hint="自动计算" />
+                    <div className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 flex items-center text-[14px] font-bold text-slate-600">
+                      {age === null ? '待计算' : `${age} 岁`}
+                    </div>
+                  </div>
+                  <div>
+                    <Label text="眼睛类型" required />
+                    <select
+                      className={inputCls(errors.eyeType)}
+                      value={form.eyeType}
+                      onChange={e => set('eyeType', e.target.value as EyeType)}
+                    >
+                      <option value="">请选择</option>
+                      <option value="frame">框架镜</option>
+                      <option value="ortho">角膜塑形镜</option>
+                    </select>
+                    {errors.eyeType && <div className="mt-1 text-[11px] text-rose-500">{errors.eyeType}</div>}
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                   <div className="text-[13px] font-bold text-slate-800">触发排除标准风险</div>
-                  <Toggle
-                    active={form.excludeRisk}
-                    onLabel="存在风险"
-                    offLabel="无风险"
-                    onChange={() => set('excludeRisk', !form.excludeRisk)}
-                  />
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={classNames(
+                        'text-[12px] font-bold',
+                        form.excludeRisk ? 'text-red-600' : 'text-slate-400'
+                      )}
+                    >
+                      {form.excludeRisk ? '存在风险' : '无风险'}
+                    </span>
+                    <Switch
+                      checked={form.excludeRisk}
+                      color="red"
+                      onChange={() => set('excludeRisk', !form.excludeRisk)}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                   <div className="text-[13px] font-bold text-slate-800">已完成签署知情同意书</div>
-                  <Toggle
-                    active={form.consented}
-                    onLabel="已签署"
-                    offLabel="未签署"
-                    onChange={() => set('consented', !form.consented)}
-                  />
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={classNames(
+                        'text-[12px] font-bold',
+                        form.consented ? 'text-emerald-600' : 'text-slate-400'
+                      )}
+                    >
+                      {form.consented ? '已签署' : '未签署'}
+                    </span>
+                    <Switch
+                      checked={form.consented}
+                      color="green"
+                      onChange={() => set('consented', !form.consented)}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

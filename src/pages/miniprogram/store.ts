@@ -279,6 +279,21 @@ export const db = {
   }
 };
 
+/** 小程序登录角色：目前仅需 CRC 与医生两种面板 */
+export type MpRole = 'doc' | 'crc';
+
+/** 小程序演示账号：登录后由账号权限决定进入哪一端 */
+export const MP_ACCOUNTS: { username: string; password: string; role: MpRole; label: string }[] = [
+  { username: 'CRC.Wang', password: '123456', role: 'crc', label: 'CRC 协调员' },
+  { username: 'Dr.Li', password: '123456', role: 'doc', label: '医生 / PI' }
+];
+
+/** 校验账号密码，返回命中的账号（含角色），失败返回 null */
+export const mpLogin = (username: string, password: string) =>
+  MP_ACCOUNTS.find(
+    a => a.username.toLowerCase() === username.toLowerCase() && a.password === password
+  ) || null;
+
 export const utils = {
   getStatusBadge: (status: string) => {
     const map: Record<string, { class: string, text: string }> = {

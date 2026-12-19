@@ -1,79 +1,157 @@
-import React from 'react';
-import { Activity, Stethoscope, ClipboardCheck, Building2, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Activity, LogIn, Lock, User, X } from 'lucide-react';
 import { PhoneContainer } from './PhoneContainer';
 import classNames from 'classnames';
+import { MP_ACCOUNTS, MpRole, mpLogin } from '../store';
 
 interface HomePhoneProps {
-  onSelectRole: (role: 'doc' | 'crc' | 'mfr') => void;
-  activeRoles: ('doc' | 'crc' | 'mfr')[];
+  onLogin: (role: MpRole) => void;
 }
 
-export const HomePhone: React.FC<HomePhoneProps> = ({ onSelectRole, activeRoles }) => {
+export const HomePhone: React.FC<HomePhoneProps> = ({ onLogin }) => {
+  const [showLogin, setShowLogin] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const openLogin = () => {
+    setError('');
+    setShowLogin(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const account = mpLogin(username.trim(), password);
+    if (!account) {
+      setError('账号或密码错误，请重试');
+      return;
+    }
+    onLogin(account.role);
+  };
+
+  const fillDemo = (u: string, p: string) => {
+    setUsername(u);
+    setPassword(p);
+    setError('');
+  };
+
   return (
     <PhoneContainer>
-      <div className="flex-1 overflow-y-auto no-scrollbar bg-white flex flex-col justify-center p-6 space-y-6 h-full relative">
-        <div className="text-center -mt-2">
-          <div className="w-20 h-20 bg-brand-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-brand-200 mb-4">
+      <div className="h-full bg-white flex flex-col p-6 relative overflow-hidden">
+        <div className="flex-1" />
+
+        <div className="flex flex-col items-center text-center">
+          <div className="w-20 h-20 bg-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-200 mb-4">
             <Activity className="text-white w-10 h-10" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">惟翎 · CTMS小程序</h1>
           <p className="text-gray-500 text-md mt-2">临床科研管理系统</p>
         </div>
 
-        <div onClick={() => onSelectRole('doc')} className={classNames(
-          "bg-white p-4 rounded-xl shadow-md border flex items-center gap-4 cursor-pointer transition-all group",
-          activeRoles.includes('doc') ? "border-blue-500 ring-2 ring-blue-100 opacity-50 pointer-events-none" : "border-gray-100 hover:bg-gray-50"
-        )}>
-          <div className={classNames(
-            "w-14 h-14 rounded-full flex items-center justify-center transition-colors",
-            activeRoles.includes('doc') ? "bg-blue-600 text-white" : "bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
-          )}>
-            <Stethoscope className="w-7 h-7" />
+        <div className="flex-1" />
+
+        <div className="shrink-0 space-y-4">
+          <button
+            type="button"
+            onClick={openLogin}
+            className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-[17px] py-4 rounded-2xl shadow-lg shadow-brand-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          >
+            <LogIn size={20} />
+            进入系统
+          </button>
+          <div className="text-center text-xs text-slate-400">
+            使用分配给你的账号登录，系统将自动进入对应角色终端
           </div>
-          <div className="flex-1">
-            <h3 className="font-bold text-gray-800 text-lg">医生角色面板</h3>
-            <p className="text-xs text-gray-400">Doctor / PI / Sub-I</p>
-          </div>
-          <ChevronRight className={classNames("transition-colors", activeRoles.includes('doc') ? "text-blue-500" : "text-gray-300 group-hover:text-blue-500")} />
         </div>
 
-        <div onClick={() => onSelectRole('crc')} className={classNames(
-          "bg-white p-4 rounded-xl shadow-md border flex items-center gap-4 cursor-pointer transition-all group",
-          activeRoles.includes('crc') ? "border-emerald-500 ring-2 ring-emerald-100 opacity-50 pointer-events-none" : "border-gray-100 hover:bg-gray-50"
-        )}>
-          <div className={classNames(
-            "w-14 h-14 rounded-full flex items-center justify-center transition-colors",
-            activeRoles.includes('crc') ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
-          )}>
-            <ClipboardCheck className="w-7 h-7" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-bold text-gray-800 text-lg">CRC角色面板</h3>
-            <p className="text-xs text-gray-400">Coordinator</p>
-          </div>
-          <ChevronRight className={classNames("transition-colors", activeRoles.includes('crc') ? "text-emerald-500" : "text-gray-300 group-hover:text-emerald-500")} />
-        </div>
+        {showLogin && (
+          <div className="absolute inset-0 z-50 flex flex-col justify-end">
+            <div
+              className="absolute inset-0 bg-slate-900/40 animate-fade-in"
+              onClick={() => setShowLogin(false)}
+            />
+            <div className="relative bg-white rounded-t-[28px] px-6 pt-5 pb-8 shadow-2xl animate-slide-up">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-[20px] font-black text-slate-900">登录系统</h2>
+                <button
+                  type="button"
+                  aria-label="关闭"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 transition-colors"
+                  onClick={() => setShowLogin(false)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-        <div onClick={() => onSelectRole('mfr')} className={classNames(
-          "bg-white p-4 rounded-xl shadow-md border flex items-center gap-4 cursor-pointer transition-all group",
-          activeRoles.includes('mfr') ? "border-purple-500 ring-2 ring-purple-100 opacity-50 pointer-events-none" : "border-gray-100 hover:bg-gray-50"
-        )}>
-          <div className={classNames(
-            "w-14 h-14 rounded-full flex items-center justify-center transition-colors",
-            activeRoles.includes('mfr') ? "bg-purple-600 text-white" : "bg-purple-100 text-purple-600 group-hover:bg-purple-600 group-hover:text-white"
-          )}>
-            <Building2 className="w-7 h-7" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-bold text-gray-800 text-lg">厂家角色面板</h3>
-            <p className="text-xs text-gray-400">Sponsor / Manager</p>
-          </div>
-          <ChevronRight className={classNames("transition-colors", activeRoles.includes('mfr') ? "text-purple-500" : "text-gray-300 group-hover:text-purple-500")} />
-        </div>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <label className="block text-[13px] font-bold text-slate-700 mb-2 pl-1">账号</label>
+                  <div className="relative">
+                    <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                    <input
+                      type="text"
+                      className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all text-slate-800 font-medium"
+                      placeholder="请输入账号"
+                      value={username}
+                      onChange={e => {
+                        setUsername(e.target.value);
+                        setError('');
+                      }}
+                      required
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[13px] font-bold text-slate-700 mb-2 pl-1">密码</label>
+                  <div className="relative">
+                    <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                    <input
+                      type="password"
+                      className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all text-slate-800 font-medium tracking-[0.2em]"
+                      placeholder="请输入密码"
+                      value={password}
+                      onChange={e => {
+                        setPassword(e.target.value);
+                        setError('');
+                      }}
+                      required
+                    />
+                  </div>
+                </div>
 
-        <div className="absolute bottom-6 left-0 w-full text-center text-xs text-slate-400">
-          点击选择角色，右侧将展开对应的操作终端
-        </div>
+                {error && <div className="text-[13px] text-rose-500 pl-1 -mt-1">{error}</div>}
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-xl text-white font-bold text-[17px] bg-brand-600 hover:brightness-110 shadow-lg shadow-brand-600/30 transition-all active:scale-[0.98]"
+                  >
+                    确认登录
+                  </button>
+                </div>
+              </form>
+
+              <div className="mt-5 pt-4 border-t border-slate-100">
+                <div className="text-[12px] text-slate-400 mb-2">演示账号（点击自动填入）</div>
+                <div className="flex gap-2">
+                  {MP_ACCOUNTS.map(a => (
+                    <button
+                      key={a.username}
+                      type="button"
+                      onClick={() => fillDemo(a.username, a.password)}
+                      className={classNames(
+                        'flex-1 text-[12px] font-bold rounded-lg py-2 transition-colors',
+                        'text-slate-600 bg-slate-100 hover:bg-slate-200'
+                      )}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </PhoneContainer>
   );

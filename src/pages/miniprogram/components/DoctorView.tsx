@@ -12,8 +12,13 @@ import EdcSubjectDetail from './EdcSubjectDetail';
 
 type ProjectKind = 'iwrs' | 'edc';
 
-export const DoctorView: React.FC = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+interface DoctorViewProps {
+  autoLogin?: boolean;
+  onExit?: () => void;
+}
+
+export const DoctorView: React.FC<DoctorViewProps> = ({ autoLogin, onExit }) => {
+  const [isLoggedIn, setIsLoggedIn] = useState(!!autoLogin);
   const [tab, setTab] = useState<'home' | 'projects' | 'profile'>('home');
   const [screen, setScreen] = useState<'home' | 'appointment' | 'detail' | 'edc-subject' | 'center' | 'notifications'>('home');
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -259,6 +264,7 @@ export const DoctorView: React.FC = () => {
           onClick={() => {
             setIsLoggedIn(false);
             setScreen('home');
+            onExit?.();
           }}
         >
           <span className="text-[18px]">⟶</span> 退出登录
