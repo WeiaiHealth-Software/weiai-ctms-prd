@@ -1,4 +1,4 @@
-import { ArrowLeft, Building, Check, ChevronDown, ChevronRight, Copy, Eye, FileSpreadsheet, FileText, GripVertical, Hash, Hospital, LayoutGrid, ListChecks, PanelTop, Plus, Rows3, Save, Settings2, Sparkles, Stethoscope, Table, Trash2, Type, User, Activity, Calendar } from 'lucide-react'
+import { ArrowLeft, Building, Check, ChevronDown, ChevronRight, Copy, Eye, FileSpreadsheet, FileText, GripVertical, Hash, Hospital, LayoutGrid, ListChecks, PanelTop, Plus, Rows3, Save, Settings2, Sparkles, SquareCheck, Stethoscope, Table, TableProperties, Tags, Trash2, Type, User, Activity, Calendar } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useEdcProjectStore } from '../../../store/useEdcProjectStore'
@@ -26,8 +26,11 @@ const basicFieldPalette: { type: BuilderFieldType; label: string; icon: React.Re
   { type: 'date', label: '日期', icon: <Calendar className="w-4 h-4" /> },
   { type: 'select', label: '下拉选择', icon: <ListChecks className="w-4 h-4" /> },
   { type: 'radio', label: '单选', icon: <Rows3 className="w-4 h-4" /> },
+  { type: 'checkbox', label: '复选', icon: <SquareCheck className="w-4 h-4" /> },
+  { type: 'multiSelect', label: '多选', icon: <Tags className="w-4 h-4" /> },
   { type: 'textarea', label: '多行文本', icon: <FileText className="w-4 h-4" /> },
   { type: 'eyeGrid', label: '左右眼表格', icon: <Eye className="w-4 h-4" /> },
+  { type: 'labelTable', label: '单列表格', icon: <TableProperties className="w-4 h-4" /> },
   { type: 'matrix', label: '矩阵表格', icon: <Table className="w-4 h-4" /> },
   { type: 'dynamicList', label: '动态列表', icon: <LayoutGrid className="w-4 h-4" /> },
 ]
@@ -204,10 +207,16 @@ function createField(type: BuilderFieldType, index: number, lastSectionId?: stri
       return { ...base, label: '下拉选择字段', options: [...(defaultOptionsByType.select ?? [])] }
     case 'radio':
       return { ...base, label: '单选项字段', options: [...(defaultOptionsByType.radio ?? [])] }
+    case 'checkbox':
+      return { ...base, label: '复选项字段', checkboxText: '是' }
+    case 'multiSelect':
+      return { ...base, label: '多选字段', options: [...(defaultOptionsByType.select ?? [])] }
     case 'textarea':
       return { ...base, label: '多行文本字段', placeholder: '请输入详细描述…' }
     case 'eyeGrid':
       return { ...base, label: '左右眼检查表', options: [...(defaultOptionsByType.eyeGrid ?? [])] }
+    case 'labelTable':
+      return { ...base, label: '单列表格', labelColumnHeader: '项目', columns: ['数值'], rows: ['指标1', '指标2'] }
     case 'matrix':
       return { ...base, label: '矩阵表格', rows: ['行1', '行2'], cols: ['列1', '列2', '列3'] }
     case 'dynamicList':

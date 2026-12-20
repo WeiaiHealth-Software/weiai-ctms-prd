@@ -25,6 +25,11 @@ import { AppointmentPage as EdcAppointments } from '@/pages/edc/appointments/App
 import { TemplateCenterPage as EdcTemplates } from '@/pages/edc/templates/TemplateCenterPage'
 import { TemplateBuilderPage as EdcTemplateBuilder } from '@/pages/edc/templates/TemplateBuilderPage'
 
+// OPS 视光档案管理模块页面
+import OpsProfileListPage from '@/pages/ops/profiles/ProfileListPage'
+import OpsProfileDetailPage from '@/pages/ops/profiles/ProfileDetailPage'
+import OpsFormConfigPage from '@/pages/ops/config/FormConfigPage'
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -52,6 +57,11 @@ export function AppRoutes() {
         <Route path="edc/appointments" element={<EdcAppointments />} />
         <Route path="edc/templates" element={<EdcTemplates />} />
         <Route path="edc/templates/builder" element={<EdcTemplateBuilder />} />
+
+        {/* OPS 视光档案管理子系统路由 */}
+        <Route path="ops/profiles" element={<OpsProfileListPage />} />
+        <Route path="ops/profiles/:profileId" element={<OpsProfileDetailPage />} />
+        <Route path="ops/config" element={<OpsFormConfigPage />} />
       </Route>
       <Route path="/miniprogram" element={<MainLayout />}>
         <Route index element={<MiniProgram />} />

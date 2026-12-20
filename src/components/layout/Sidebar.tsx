@@ -10,7 +10,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ClipboardList,
-  ChartNoAxesGantt
+  ChartNoAxesGantt,
+  Eye
 } from 'lucide-react';
 import classNames from 'classnames';
 
@@ -18,6 +19,7 @@ export const Sidebar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [iwrsOpen, setIwrsOpen] = useState(true);
   const [edcOpen, setEdcOpen] = useState(true);
+  const [opsOpen, setOpsOpen] = useState(true);
   const [systemOpen, setSystemOpen] = useState(true);
   const location = useLocation();
 
@@ -40,6 +42,11 @@ export const Sidebar: React.FC = () => {
     { path: '/index/edc/templates', label: '表单样板间' },
   ];
 
+  const opsItems = [
+    { path: '/index/ops/profiles', label: '档案列表' },
+    { path: '/index/ops/config', label: '表单配置' },
+  ];
+
   const systemItems = [
     { path: '/index/departments', label: '科室管理' },
     { path: '/index/centers', label: '中心管理' },
@@ -50,6 +57,7 @@ export const Sidebar: React.FC = () => {
 
   const iwrsActive = iwrsItems.some(i => isPathActive(i.path));
   const edcActive = edcItems.some(i => isPathActive(i.path));
+  const opsActive = opsItems.some(i => isPathActive(i.path));
   const systemActive = systemItems.some(i => isPathActive(i.path));
 
   return (
@@ -159,6 +167,50 @@ export const Sidebar: React.FC = () => {
           {edcOpen && !collapsed && (
             <div className="space-y-1">
               {edcItems.map(item => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={({ isActive }) => classNames(
+                    "flex items-center py-2 pr-4 pl-12 rounded-xl transition-all group font-medium whitespace-nowrap overflow-hidden",
+                    isActive ? "bg-brand-50 text-brand-600" : "text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                  )}
+                >
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <button
+            onClick={() => setOpsOpen(!opsOpen)}
+            className={classNames(
+              "w-full flex items-center px-4 py-2 rounded-xl transition-all group font-medium whitespace-nowrap overflow-hidden hover:bg-slate-50 hover:text-brand-600",
+              opsActive ? "text-brand-600" : "text-slate-600"
+            )}
+          >
+            <span
+              className={classNames(
+                "flex-shrink-0",
+                opsActive ? "text-brand-600" : "text-slate-400 group-hover:text-brand-500"
+              )}
+            >
+              <Eye size={20} />
+            </span>
+            {!collapsed && (
+              <>
+                <span className="ml-3 flex-1 text-left">OPS 视光档案管理</span>
+                <span className={classNames("transition-transform duration-300", opsOpen ? "rotate-180" : "")}>
+                  <ChevronDown size={16} />
+                </span>
+              </>
+            )}
+          </button>
+
+          {opsOpen && !collapsed && (
+            <div className="space-y-1">
+              {opsItems.map(item => (
                 <NavLink
                   key={item.path}
                   to={item.path}

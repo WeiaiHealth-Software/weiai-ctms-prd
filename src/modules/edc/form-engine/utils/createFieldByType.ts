@@ -10,10 +10,14 @@ export function createFieldByType(type: BuilderFieldType): BuilderField {
     date: '新日期字段',
     select: '新下拉字段',
     radio: '新单选字段',
+    checkbox: '新复选项',
+    multiSelect: '新多选字段',
     textarea: '新多行文本',
     eyeGrid: '新左右眼表格',
+    labelTable: '新单列表格',
     matrix: '新矩阵表格',
     dynamicList: '新动态列表',
+    divider: '新分隔标题',
   }
 
   if (type === 'section') {
@@ -26,7 +30,7 @@ export function createFieldByType(type: BuilderFieldType): BuilderField {
     }
   }
 
-  if (type === 'select' || type === 'radio') {
+  if (type === 'select' || type === 'radio' || type === 'multiSelect') {
     return {
       id: baseId,
       type,
@@ -34,6 +38,28 @@ export function createFieldByType(type: BuilderFieldType): BuilderField {
       key: `${baseId}_key`,
       placeholder: '请输入占位提示',
       options: ['选项1', '选项2'],
+    }
+  }
+
+  if (type === 'checkbox') {
+    return {
+      id: baseId,
+      type,
+      label: baseLabelMap[type],
+      key: `${baseId}_key`,
+      checkboxText: '是',
+    }
+  }
+
+  if (type === 'labelTable') {
+    return {
+      id: baseId,
+      type,
+      label: baseLabelMap[type],
+      key: `${baseId}_key`,
+      labelColumnHeader: '项目',
+      columns: ['数值'],
+      rows: ['指标1', '指标2'],
     }
   }
 
@@ -65,6 +91,16 @@ export function createFieldByType(type: BuilderFieldType): BuilderField {
       label: baseLabelMap[type],
       key: `${baseId}_key`,
       columns: ['名称', '开始时间', '是否持续'],
+    }
+  }
+
+  if (type === 'divider') {
+    return {
+      id: baseId,
+      type,
+      label: '分隔标题',
+      key: `${baseId}_key`,
+      dividerVariant: 'center',
     }
   }
 

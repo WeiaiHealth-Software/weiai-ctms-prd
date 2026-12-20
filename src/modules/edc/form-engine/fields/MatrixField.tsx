@@ -12,9 +12,8 @@ type MatrixFieldProps = {
   onChange: (value: MatrixValue) => void
 }
 
-// 左侧维度列固定宽度，数据列固定最小宽度，窄屏下整表横向滚动、左列 sticky 固定
-const LABEL_COL_WIDTH = 104
-const DATA_COL_MIN_WIDTH = 96
+// 左侧维度列固定宽度，数据列等分剩余空间；窄屏下整表保持 min-w-[600px] 并横向滚动、左列 sticky 固定
+const LABEL_COL_WIDTH = 200
 
 export default function MatrixField({
   label,
@@ -26,14 +25,14 @@ export default function MatrixField({
   onChange,
 }: MatrixFieldProps) {
   const safeValue = value || {}
-  const gridTemplateColumns = `${LABEL_COL_WIDTH}px repeat(${cols.length}, ${DATA_COL_MIN_WIDTH}px)`
+  const gridTemplateColumns = `${LABEL_COL_WIDTH}px repeat(${cols.length}, minmax(0, 1fr))`
 
   return (
     <div>
       <div className="text-sm text-slate-700 mb-2">{label}</div>
 
-      <div className="rounded-xl border border-slate-200 overflow-x-auto">
-        <div className="w-max min-w-full">
+      <div className="w-full max-w-full overflow-x-auto rounded-xl border border-slate-200">
+        <div className="w-full min-w-[600px]">
           <div className="grid bg-slate-50 text-xs text-slate-500" style={{ gridTemplateColumns }}>
             <div className="sticky left-0 z-20 bg-slate-50 px-2 py-1.5 border-r border-slate-200">维度</div>
             {cols.map((col) => (

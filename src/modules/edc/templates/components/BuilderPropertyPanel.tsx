@@ -82,6 +82,51 @@ export default function BuilderPropertyPanel({
         </SectionCard>
       )}
 
+      {(field.type === 'text' || field.type === 'number' || field.type === 'select') && (
+        <SectionCard title="布局配置">
+          <div className="space-y-3">
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={!!field.inline}
+                onChange={(e) => update({ inline: e.target.checked })}
+              />
+              标签在左、控件在右（内联布局）
+            </label>
+            {field.inline && (
+              <InputBlock
+                label="标签列宽度（px）"
+                value={String(field.labelWidth ?? '')}
+                onChange={(value) => update({ labelWidth: value ? Number(value) : undefined })}
+              />
+            )}
+          </div>
+        </SectionCard>
+      )}
+
+      {field.type === 'divider' && (
+        <SectionCard title="分隔样式">
+          <div className="flex items-center gap-4 text-sm text-slate-700">
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                checked={(field.dividerVariant || 'center') === 'center'}
+                onChange={() => update({ dividerVariant: 'center' })}
+              />
+              居中带线
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                checked={field.dividerVariant === 'group'}
+                onChange={() => update({ dividerVariant: 'group' })}
+              />
+              分组小标题
+            </label>
+          </div>
+        </SectionCard>
+      )}
+
       {(field.type === 'eyeGrid' || field.type === 'matrix') && (
         <SectionCard title="行配置">
           <textarea

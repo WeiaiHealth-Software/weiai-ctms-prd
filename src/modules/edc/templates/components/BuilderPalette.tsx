@@ -5,9 +5,13 @@ import {
   Hash,
   LayoutGrid,
   ListChecks,
+  Minus,
   PanelTop,
   Rows3,
+  SquareCheck,
   Table,
+  TableProperties,
+  Tags,
   Type,
   User,
   Stethoscope,
@@ -28,10 +32,14 @@ const basicFieldItems: { type: BuilderFieldType; label: string; icon: React.Reac
   { type: 'date', label: '日期', icon: <Calendar className="w-4 h-4" /> },
   { type: 'select', label: '下拉选择', icon: <ListChecks className="w-4 h-4" /> },
   { type: 'radio', label: '单选', icon: <Rows3 className="w-4 h-4" /> },
+  { type: 'checkbox', label: '复选', icon: <SquareCheck className="w-4 h-4" /> },
+  { type: 'multiSelect', label: '多选', icon: <Tags className="w-4 h-4" /> },
   { type: 'textarea', label: '多行文本', icon: <FileText className="w-4 h-4" /> },
   { type: 'eyeGrid', label: '左右眼表格', icon: <Eye className="w-4 h-4" /> },
+  { type: 'labelTable', label: '单列表格', icon: <TableProperties className="w-4 h-4" /> },
   { type: 'matrix', label: '矩阵表格', icon: <Table className="w-4 h-4" /> },
   { type: 'dynamicList', label: '动态列表', icon: <LayoutGrid className="w-4 h-4" /> },
+  { type: 'divider', label: '分隔标题', icon: <Minus className="w-4 h-4" /> },
 ]
 
 type CustomBlock = {
@@ -146,6 +154,8 @@ const customBlocks: CustomBlock[] = [
 type BuilderPaletteProps = {
   onAdd: (type: BuilderFieldType) => void
   onAddBlock?: (fields: BuilderField[]) => void
+  /** 仅展示基础组件（隐藏「自定义区块」Tab），供非 EDC 模块复用 */
+  hideCustomBlocks?: boolean
 }
 
 function DraggableBasicItem({ item, onAdd }: { item: typeof basicFieldItems[0]; onAdd: () => void }) {
@@ -274,6 +284,22 @@ function BlockPreviewContent({ block }: { block: CustomBlock }) {
                 </div>
               )
             }
+            if (field.type === 'divider') {
+              if (field.dividerVariant === 'group') {
+                return (
+                  <div key={idx} className="text-sm font-semibold text-slate-800">
+                    {field.label}
+                  </div>
+                )
+              }
+              return (
+                <div key={idx} className="flex items-center gap-4">
+                  <span className="h-px flex-1 bg-slate-200" />
+                  <span className="shrink-0 text-[15px] font-medium text-slate-800">{field.label}</span>
+                  <span className="h-px flex-1 bg-slate-200" />
+                </div>
+              )
+            }
             const labelText = (
               <div className="text-sm font-medium text-slate-700 mb-2 flex items-center gap-1.5">
                 {field.required && <span className="text-rose-500 font-bold">*</span>}
@@ -330,6 +356,59 @@ function BlockPreviewContent({ block }: { block: CustomBlock }) {
                           <span>{opt}</span>
                         </div>
                       ))}
+                    </div>
+                  </div>
+                )
+              case 'checkbox':
+                return (
+                  <div key={idx}>
+                    <div className="text-sm font-semibold text-slate-800 mb-2">{field.label}</div>
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <span className="w-5 h-5 rounded border border-emerald-500 bg-emerald-500 inline-block"></span>
+                      <span>{field.checkboxText || '是'}</span>
+                    </div>
+                  </div>
+                )
+              case 'multiSelect':
+                return (
+                  <div key={idx}>
+                    {labelText}
+                    <div className="min-h-11 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 flex items-center gap-1.5">
+                      {(field.options || []).slice(0, 1).map((opt, i) => (
+                        <span key={i} className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-700">
+                          {opt}
+                        </span>
+                      ))}
+                      <span className="ml-auto text-slate-300">▾</span>
+                    </div>
+                  </div>
+                )
+              case 'labelTable':
+                return (
+                  <div key={idx}>
+                    <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+                      <table className="w-full text-sm">
+                        <thead className="bg-slate-50 text-slate-700">
+                          <tr>
+                            <th className="px-4 py-2.5 text-left font-semibold w-40 border-b border-slate-100">
+                              {field.labelColumnHeader || ''}
+                            </th>
+                            {(field.columns || []).slice(0, 1).map((c, i) => (
+                              <th key={i} className="px-4 py-2.5 text-left font-semibold border-b border-slate-100">
+                                {c}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-slate-400 bg-white">
+                          {(field.rows || []).map((r, i) => (
+                            <tr key={i}>
+                              <td className="px-4 py-2.5 text-slate-600 font-medium">{r}</td>
+                              <td className="px-4 py-2.5"><span className="inline-block w-full h-7 rounded bg-slate-50 border border-dashed border-slate-200"></span></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )
@@ -424,7 +503,7 @@ function BlockPreviewContent({ block }: { block: CustomBlock }) {
   )
 }
 
-export default function BuilderPalette({ onAdd, onAddBlock }: BuilderPaletteProps) {
+export default function BuilderPalette({ onAdd, onAddBlock, hideCustomBlocks }: BuilderPaletteProps) {
   const [activeTab, setActiveTab] = useState<'basic' | 'custom'>('basic')
   const [previewBlock, setPreviewBlock] = useState<CustomBlock | null>(null)
 
@@ -472,26 +551,28 @@ export default function BuilderPalette({ onAdd, onAddBlock }: BuilderPaletteProp
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 shrink-0">
         <div className="font-semibold text-slate-800 mb-3">组件库</div>
-        <div className="flex bg-slate-100 p-1 rounded-xl">
-          <button
-            onClick={() => setActiveTab('basic')}
-            className={classNames('flex-1 h-8 rounded-lg text-xs font-medium transition-all',
-              activeTab === 'basic' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
-          >
-            基础组件
-          </button>
-          <button
-            onClick={() => setActiveTab('custom')}
-            className={classNames('flex-1 h-8 rounded-lg text-xs font-medium transition-all',
-              activeTab === 'custom' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
-          >
-            自定义区块
-          </button>
-        </div>
+        {!hideCustomBlocks && (
+          <div className="flex bg-slate-100 p-1 rounded-xl">
+            <button
+              onClick={() => setActiveTab('basic')}
+              className={classNames('flex-1 h-8 rounded-lg text-xs font-medium transition-all',
+                activeTab === 'basic' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
+            >
+              基础组件
+            </button>
+            <button
+              onClick={() => setActiveTab('custom')}
+              className={classNames('flex-1 h-8 rounded-lg text-xs font-medium transition-all',
+                activeTab === 'custom' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
+            >
+              自定义区块
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {activeTab === 'basic' ? (
+        {hideCustomBlocks || activeTab === 'basic' ? (
           <div className="p-4">
             <div className="grid grid-cols-2 gap-2.5">
               {basicFieldItems.map((item) => (

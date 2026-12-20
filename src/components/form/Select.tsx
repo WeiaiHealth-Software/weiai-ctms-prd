@@ -66,7 +66,8 @@ export default function Select({
     const nextIndex = selectedIndex >= 0 ? selectedIndex : 0;
     setActiveIndex(nextIndex);
     requestAnimationFrame(() => {
-      optionRefs.current[nextIndex]?.focus();
+      // preventScroll：避免聚焦选项时把外层容器/页面滚动，导致弹层与触发器错位
+      optionRefs.current[nextIndex]?.focus({ preventScroll: true });
     });
   }, [enabledOptions, open, value]);
 
@@ -118,7 +119,7 @@ export default function Select({
 
   useEffect(() => {
     if (!open) return;
-    optionRefs.current[activeIndex]?.focus();
+    optionRefs.current[activeIndex]?.focus({ preventScroll: true });
   }, [activeIndex, open]);
 
   return (

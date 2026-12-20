@@ -4,7 +4,7 @@ export function buildInitialFormData(fields: BuilderField[]): DynamicFormValue {
   const result: DynamicFormValue = {}
 
   fields.forEach((field) => {
-    if (field.type === 'section') return
+    if (field.type === 'section' || field.type === 'divider') return
 
     if (field.type === 'eyeGrid') {
       result[field.key] = {}
@@ -29,6 +29,24 @@ export function buildInitialFormData(fields: BuilderField[]): DynamicFormValue {
       result[field.key] = [
         Object.fromEntries((field.columns || []).map((col) => [col, ''])),
       ]
+      return
+    }
+
+    if (field.type === 'checkbox') {
+      result[field.key] = false
+      return
+    }
+
+    if (field.type === 'multiSelect') {
+      result[field.key] = []
+      return
+    }
+
+    if (field.type === 'labelTable') {
+      result[field.key] = {}
+      ;(field.rows || []).forEach((row) => {
+        result[field.key][row] = ''
+      })
       return
     }
 
