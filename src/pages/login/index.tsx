@@ -29,8 +29,8 @@ const DEMO_ACCOUNTS: { label: string; username: string; password: string; role: 
   { label: '研究者 / PI', username: 'pi.chen', password: 'pi123456', role: 'user' },
 ];
 
-/** 演示账号区域开关：暂时隐藏 */
-const SHOW_DEMO_ACCOUNTS = false;
+/** 演示账号区域开关 */
+const SHOW_DEMO_ACCOUNTS = true;
 
 const TRUST_ITEMS = ['等保三级', 'GCP 合规', '数据加密传输'];
 
@@ -45,6 +45,17 @@ export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const performLogin = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    setError('');
+    setLoading(true);
+    window.setTimeout(() => {
+      login(account.username, account.role);
+      if (remember) localStorage.setItem(REMEMBER_KEY, account.username);
+      else localStorage.removeItem(REMEMBER_KEY);
+      navigate('/index', { replace: true });
+    }, 700);
+  };
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!username.trim() || !password) {
@@ -56,20 +67,15 @@ export const Login: React.FC = () => {
       setError('账号或密码不正确，请重新输入');
       return;
     }
-    setError('');
-    setLoading(true);
-    window.setTimeout(() => {
-      login(account.username, account.role);
-      if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
-      else localStorage.removeItem(REMEMBER_KEY);
-      navigate('/index', { replace: true });
-    }, 700);
+    performLogin(account);
   };
 
+  /** 点击演示账号：回填表单并直接登录 */
   const applyDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setUsername(account.username);
     setPassword(account.password);
-    setError('');
+    setShowPassword(false);
+    performLogin(account);
   };
 
   const inputShell = (invalid: boolean) =>
@@ -326,8 +332,9 @@ export const Login: React.FC = () => {
                   <button
                     key={account.label}
                     type="button"
+                    disabled={loading}
                     onClick={() => applyDemo(account)}
-                    className="group rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition-all hover:border-brand-300 hover:bg-brand-50/60"
+                    className="group rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition-all hover:border-brand-300 hover:bg-brand-50/60 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <p className="text-[13px] font-bold text-slate-700 group-hover:text-brand-700">{account.label}</p>
                     <p className="mt-0.5 font-mono text-[11px] text-slate-400">
@@ -336,6 +343,7 @@ export const Login: React.FC = () => {
                   </button>
                 ))}
               </div>
+              <p className="mt-3 text-center text-[11px] text-slate-400">点击卡片自动填入账号密码并登录</p>
             </div>
           )}
 
