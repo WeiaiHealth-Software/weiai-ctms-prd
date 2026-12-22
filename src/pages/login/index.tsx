@@ -40,7 +40,6 @@ export const Login: React.FC = () => {
 
   const [username, setUsername] = useState(() => localStorage.getItem(REMEMBER_KEY) ?? '');
   const [password, setPassword] = useState('');
-  const [role, setRoleState] = useState<AppRole>('admin');
   const [remember, setRemember] = useState(() => Boolean(localStorage.getItem(REMEMBER_KEY)));
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,14 +47,19 @@ export const Login: React.FC = () => {
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!username.trim() || !password.trim()) {
+    if (!username.trim() || !password) {
       setError('请输入账号与密码后登录');
+      return;
+    }
+    const account = DEMO_ACCOUNTS.find(item => item.username === username.trim() && item.password === password);
+    if (!account) {
+      setError('账号或密码不正确，请重新输入');
       return;
     }
     setError('');
     setLoading(true);
     window.setTimeout(() => {
-      setRole(role);
+      setRole(account.role);
       if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
       else localStorage.removeItem(REMEMBER_KEY);
       navigate('/index', { replace: true });
@@ -65,7 +69,6 @@ export const Login: React.FC = () => {
   const applyDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setUsername(account.username);
     setPassword(account.password);
-    setRoleState(account.role);
     setError('');
   };
 
@@ -219,14 +222,17 @@ export const Login: React.FC = () => {
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             <div className="login-rise" style={{ animationDelay: '80ms' }}>
               <label className="mb-2 block pl-1 text-[13px] font-bold text-slate-700">账号</label>
-              <div className={inputShell(Boolean(error) && !username.trim())}>
+              <div className={inputShell(Boolean(error))}>
                 <User size={16} className="text-slate-400 transition-colors group-focus-within:text-brand-500" />
                 <input
                   type="text"
                   autoComplete="username"
                   placeholder="请输入账号 / 工号"
                   value={username}
-                  onChange={event => setUsername(event.target.value)}
+                  onChange={event => {
+                    setUsername(event.target.value);
+                    if (error) setError('');
+                  }}
                   className="h-11 w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
                 />
               </div>
@@ -234,14 +240,17 @@ export const Login: React.FC = () => {
 
             <div className="login-rise" style={{ animationDelay: '140ms' }}>
               <label className="mb-2 block pl-1 text-[13px] font-bold text-slate-700">密码</label>
-              <div className={inputShell(Boolean(error) && !password.trim())}>
+              <div className={inputShell(Boolean(error))}>
                 <Lock size={16} className="text-slate-400 transition-colors group-focus-within:text-brand-500" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder="请输入密码"
                   value={password}
-                  onChange={event => setPassword(event.target.value)}
+                  onChange={event => {
+                    setPassword(event.target.value);
+                    if (error) setError('');
+                  }}
                   className="h-11 w-full bg-transparent text-sm tracking-[0.2em] text-slate-800 outline-none placeholder:tracking-normal placeholder:text-slate-400"
                 />
                 <button
