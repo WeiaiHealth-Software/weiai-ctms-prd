@@ -476,17 +476,27 @@ export default function ProfileDetailPage() {
                     profileId && currentVisit && setVisitMeta(profileId, currentVisit.id, { reviewed: !reviewed })
                   }
                   className={classNames(
-                    'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
-                    reviewed ? 'bg-brand-600' : 'bg-slate-300',
+                    'relative inline-flex h-[26px] w-[76px] shrink-0 items-center rounded-full transition-colors',
+                    reviewed ? 'bg-emerald-500' : 'bg-slate-300',
                     (readOnly || !currentVisit) && 'cursor-not-allowed opacity-60'
                   )}
                 >
+                  {/* 滑块：轨道 76×26，内边距 3，滑块 20×20 → 位移动画 50px */}
                   <span
                     className={classNames(
-                      'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
-                      reviewed ? 'translate-x-[22px]' : 'translate-x-0.5'
+                      'absolute left-[3px] top-[3px] h-[20px] w-[20px] rounded-full bg-white shadow-sm transition-transform duration-200',
+                      reviewed ? 'translate-x-[50px]' : 'translate-x-0'
                     )}
                   />
+                  {/* 文案：占据滑块对侧的剩余空间并居中 */}
+                  <span
+                    className={classNames(
+                      'absolute inset-y-0 flex items-center justify-center text-[11px] font-medium leading-none text-white transition-all duration-200',
+                      reviewed ? 'left-[8px] right-[24px]' : 'left-[24px] right-[8px]'
+                    )}
+                  >
+                    {reviewed ? '已复核' : '未复核'}
+                  </span>
                 </button>
               </div>
 

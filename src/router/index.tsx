@@ -6,6 +6,7 @@ import { CenterDetail } from '@/pages/centers/detail'
 import { Dashboard } from '@/pages/dashboard'
 import { Departments } from '@/pages/departments'
 import { Dimensions } from '@/pages/dimensions'
+import { Login } from '@/pages/login'
 import { MiniProgram } from '@/pages/miniprogram'
 import { ProjectDetail } from '@/pages/projects/detail'
 import { ProjectList } from '@/pages/projects'
@@ -66,7 +67,8 @@ export function AppRoutes() {
       <Route path="/miniprogram" element={<MainLayout />}>
         <Route index element={<MiniProgram />} />
       </Route>
-      <Route path="/" element={<Navigate to="/index" replace />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }
