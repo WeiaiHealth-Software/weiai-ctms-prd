@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { ProjectWizard } from '@/components/projects/wizard/ProjectWizard'
@@ -31,10 +32,26 @@ import OpsProfileListPage from '@/pages/ops/profiles/ProfileListPage'
 import OpsProfileDetailPage from '@/pages/ops/profiles/ProfileDetailPage'
 import OpsFormConfigPage from '@/pages/ops/config/FormConfigPage'
 
+import { useAuthStore } from '@/store/useAuthStore'
+
+/** 登录守卫：未登录访问受保护路由时重定向到登录页 */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  return <>{children}</>
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/index" element={<MainLayout />}>
+      <Route
+        path="/index"
+        element={
+          <RequireAuth>
+            <MainLayout />
+          </RequireAuth>
+        }
+      >
         <Route index element={<Dashboard />} />
         <Route path="projects" element={<ProjectList />} />
         <Route path="projects/:projectId" element={<ProjectDetail />} />

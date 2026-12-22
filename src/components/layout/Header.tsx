@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeaderStore } from '../../store/useHeaderStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import { Bell, LogOut, Settings, User, Hospital } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { title, description, permissions } = useHeaderStore();
   const navigate = useNavigate();
+  const logout = useAuthStore(state => state.logout);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -121,7 +123,8 @@ export const Header: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
-                  navigate('/', { replace: true });
+                  logout();
+                  navigate('/login', { replace: true });
                 }}
                 className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
               >

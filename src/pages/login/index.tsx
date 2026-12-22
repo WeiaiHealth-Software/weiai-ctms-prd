@@ -36,7 +36,7 @@ const TRUST_ITEMS = ['等保三级', 'GCP 合规', '数据加密传输'];
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
-  const setRole = useAuthStore(state => state.setRole);
+  const login = useAuthStore(state => state.login);
 
   const [username, setUsername] = useState(() => localStorage.getItem(REMEMBER_KEY) ?? '');
   const [password, setPassword] = useState('');
@@ -59,7 +59,7 @@ export const Login: React.FC = () => {
     setError('');
     setLoading(true);
     window.setTimeout(() => {
-      setRole(account.role);
+      login(account.username, account.role);
       if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
       else localStorage.removeItem(REMEMBER_KEY);
       navigate('/index', { replace: true });
